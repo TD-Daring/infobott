@@ -85,8 +85,7 @@ def format_player_card(data: dict) -> str:
         f"⏳ <i>This message will auto-delete in {config.AUTO_DELETE_SECONDS // 60} minutes.</i>",
         f"👑 <b>Powered by {config.BRAND_NAME}</b>",
     ])
-    return "
-".join(lines)
+    return "\n".join(lines)
 
 
 def _send_and_autodelete(message, text: str):
