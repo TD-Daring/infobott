@@ -3,7 +3,7 @@ import os
 # =============================================
 # SPYRO BRANDING & BOT SETTINGS
 # =============================================
-BRAND_NAME = "SPYRO"
+BRAND_NAME = "🜲 𝗦𝗣𝗬𝗥𝗢 !!"
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
 
 # Auto-delete timer in seconds (4 minutes = 240 seconds)
