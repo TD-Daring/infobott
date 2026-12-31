@@ -37,7 +37,11 @@ def format_player_card(data: dict) -> str:
     p = data["PetDetails"]
     l = data["LeaderInformation"]
 
-    ban_badge = "🔴 BANNED" if data["BanStatus"] == "BANNED" else ("🟢 UNBANNED" if data["BanStatus"] == "UNBANNED" else "⚪ UNKNOWN")
+    ban_badge = (
+        "🔴 BANNED"
+        if data["BanStatus"] == "BANNED"
+        else ("🟢 UNBANNED" if data["BanStatus"] == "UNBANNED" else "⚪ UNKNOWN")
+    )
 
     lines = [
         f"⚡ <b>{config.BRAND_NAME} PLAYER INFO</b> ⚡",
@@ -96,25 +100,18 @@ def _send_and_autodelete(message, text: str):
 
 def _handle_uid_lookup(message, uid: str):
     if not re.fullmatch(r"\d{5,15}", uid):
-        _send_and_autodelete(
-            message,
-            f"⚠️ <b>Invalid UID</b>
-"
-            f"Please send a valid numeric Free Fire UID (5–15 digits).
+        msg = f"""⚠️ <b>Invalid UID</b>
+Please send a valid numeric Free Fire UID (5–15 digits).
 
-"
-            f"Example: <code>19631501399</code>
+Example: <code>19631501399</code>
 
-"
-            f"👑 <b>Powered by {config.BRAND_NAME}</b>",
-        )
+👑 <b>Powered by {config.BRAND_NAME}</b>"""
+        _send_and_autodelete(message, msg)
         return
 
-    wait_msg = bot.reply_to(
-        message,
-        f"🔎 Fetching player info for <code>{_esc(uid)}</code>...
-Please wait a moment.",
-    )
+    wait_text = f"""🔎 Fetching player info for <code>{_esc(uid)}</code>...
+Please wait a moment."""
+    wait_msg = bot.reply_to(message, wait_text)
 
     try:
         data = ff_engine.fetch_player_info(uid)
@@ -122,16 +119,14 @@ Please wait a moment.",
         data = None
 
     if not data:
+        not_found = f"""❌ <b>Player Not Found</b>
+Could not fetch information for UID <code>{_esc(uid)}</code>.
+Please double-check the UID or try again in a few seconds.
+
+👑 <b>Powered by {config.BRAND_NAME}</b>"""
         try:
             bot.edit_message_text(
-                f"❌ <b>Player Not Found</b>
-"
-                f"Could not fetch information for UID <code>{_esc(uid)}</code>.
-"
-                f"Please double-check the UID or try again in a few seconds.
-
-"
-                f"👑 <b>Powered by {config.BRAND_NAME}</b>",
+                not_found,
                 chat_id=message.chat.id,
                 message_id=wait_msg.message_id,
             )
@@ -158,43 +153,29 @@ Please wait a moment.",
 
 @bot.message_handler(commands=["start", "help"])
 def cmd_start(message):
-    _send_and_autodelete(
-        message,
-        f"⚡ <b>Welcome to {config.BRAND_NAME} FF Info Bot</b> ⚡
-"
-        "━━━━━━━━━━━━━━━━━━━━
-"
-        "Send any Free Fire UID to get complete player details instantly.
+    msg = f"""⚡ <b>Welcome to {config.BRAND_NAME} FF Info Bot</b> ⚡
+━━━━━━━━━━━━━━━━━━━━
+Send any Free Fire UID to get complete player details instantly.
 
-"
-        "<b>Usage:</b>
-"
-        "• Send UID directly: <code>19631501399</code>
-"
-        "• Or use command: <code>/info 19631501399</code>
+<b>Usage:</b>
+• Send UID directly: <code>19631501399</code>
+• Or use command: <code>/info 19631501399</code>
 
-"
-        f"⏳ All messages auto-delete after {config.AUTO_DELETE_SECONDS // 60} minutes.
-"
-        "━━━━━━━━━━━━━━━━━━━━
-"
-        f"👑 <b>Powered by {config.BRAND_NAME}</b>",
-    )
+⏳ All messages auto-delete after {config.AUTO_DELETE_SECONDS // 60} minutes.
+━━━━━━━━━━━━━━━━━━━━
+👑 <b>Powered by {config.BRAND_NAME}</b>"""
+    _send_and_autodelete(message, msg)
 
 
 @bot.message_handler(commands=["info"])
 def cmd_info(message):
     parts = message.text.strip().split()
     if len(parts) < 2:
-        _send_and_autodelete(
-            message,
-            f"⚠️ <b>Missing UID</b>
-"
-            f"Usage: <code>/info 19631501399</code>
+        msg = f"""⚠️ <b>Missing UID</b>
+Usage: <code>/info 19631501399</code>
 
-"
-            f"👑 <b>Powered by {config.BRAND_NAME}</b>",
-        )
+👑 <b>Powered by {config.BRAND_NAME}</b>"""
+        _send_and_autodelete(message, msg)
         return
     _handle_uid_lookup(message, parts[1].strip())
 
@@ -203,46 +184,30 @@ def cmd_info(message):
 def handle_any_message(message):
     text = (message.text or "").strip()
 
-    # Unknown slash command
     if text.startswith("/"):
-        _send_and_autodelete(
-            message,
-            f"❌ <b>Invalid Command</b>
-"
-            f"This bot is read-only and only supports player info lookups.
+        msg = f"""❌ <b>Invalid Command</b>
+This bot is read-only and only supports player info lookups.
 
-"
-            f"<b>Valid Usage:</b>
-"
-            f"• Send UID directly: <code>19631501399</code>
-"
-            f"• <code>/info &lt;UID&gt;</code>
-"
-            f"• <code>/help</code>
+<b>Valid Usage:</b>
+• Send UID directly: <code>19631501399</code>
+• <code>/info &lt;UID&gt;</code>
+• <code>/help</code>
 
-"
-            f"👑 <b>Powered by {config.BRAND_NAME}</b>",
-        )
+👑 <b>Powered by {config.BRAND_NAME}</b>"""
+        _send_and_autodelete(message, msg)
         return
 
-    # Plain numeric UID
     if re.fullmatch(r"\d+", text):
         _handle_uid_lookup(message, text)
         return
 
-    # Any other invalid input
-    _send_and_autodelete(
-        message,
-        f"⚠️ <b>Invalid Input</b>
-"
-        f"Please send a valid Free Fire numeric UID only.
+    msg = f"""⚠️ <b>Invalid Input</b>
+Please send a valid Free Fire numeric UID only.
 
-"
-        f"Example: <code>19631501399</code>
+Example: <code>19631501399</code>
 
-"
-        f"👑 <b>Powered by {config.BRAND_NAME}</b>",
-    )
+👑 <b>Powered by {config.BRAND_NAME}</b>"""
+    _send_and_autodelete(message, msg)
 
 
 def run_bot():
