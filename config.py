@@ -46,9 +46,9 @@ ACCOUNT_CREDENTIALS = {
         # Slot 4 (Original app.py IND account as backup)
         {"uid": "83739680706", "password": "A59673A6FC2532AE0BBF787CC751A35A38C46E4A67FAA83739680706B482B85B"},
         # Slot 5 (Add later)
-        {"uid": "", "password": ""},
+        {"uid": "8655951172", "password": "C5A83672653F56D0313F78410E19DAA8AF44752002A19E725AE28F7F1BC4B0F0"},
         # Slot 6 (Add later)
-        {"uid": "", "password": ""},
+        {"uid": "498646766760", "password": "BE5B99C95B4B90AAA7686B7400D917F0CBE49864676676096CEC078E94933397"},
     ],
     "BD": [
         # Slot 1 (Original app.py BD account)
