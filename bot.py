@@ -34,7 +34,7 @@ def _esc(val) -> str:
 def _make_buttons():
     kb = types.InlineKeyboardMarkup(row_width=1)
     # Apna Telegram username ya channel link yahan daal sakte hain
-    btn = types.InlineKeyboardButton(text="👑 POWERED BY SPYRO", url="https://t.me/telegram")
+    btn = types.InlineKeyboardButton(text="👑 MAIN CHANNEL !!", url="https://t.me/spyrohubb")
     kb.add(btn)
     return kb
 
